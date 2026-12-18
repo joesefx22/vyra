@@ -99,3 +99,33 @@ data class FocusEventInsert(
     @SerialName("event_type") val eventType: String,
     @SerialName("duration_seconds") val durationSeconds: Int = 0
 )
+
+@Serializable
+data class RosterStudentRow(
+    val id: String,
+    @SerialName("teacher_id") val teacherId: String,
+    @SerialName("full_name") val fullName: String,
+    @SerialName("student_code") val studentCode: String? = null,
+    @SerialName("card_token") val cardToken: String,
+    @SerialName("nfc_linked") val nfcLinked: Boolean = false,
+    @SerialName("created_at") val createdAt: String? = null
+)
+
+@Serializable
+data class SessionAttendanceRow(
+    val id: String,
+    @SerialName("session_id") val sessionId: String,
+    @SerialName("roster_student_id") val rosterStudentId: String,
+    val status: String,
+    val method: String,
+    @SerialName("checked_in_at") val checkedInAt: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null
+)
+
+@Serializable
+data class AttendanceScanResultDto(
+    @SerialName("roster_student_id") val rosterStudentId: String,
+    @SerialName("student_name") val studentName: String,
+    val method: String,
+    @SerialName("already_present") val alreadyPresent: Boolean = false
+)

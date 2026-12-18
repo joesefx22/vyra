@@ -106,6 +106,9 @@ class SessionRepository @Inject constructor(
         return when (payload) {
             is FocusPayload.TeacherCard -> joinByNfcCard(payload.rawToken)
             is FocusPayload.JoinSession -> joinByQr(payload.sessionId, payload.joinCode)
+            is FocusPayload.StudentCard -> Result.failure(
+                IllegalArgumentException("هذا كارت حضور طالب وليس كارت دخول الحصة")
+            )
             is FocusPayload.UnlockSession -> Result.failure(
                 IllegalArgumentException("هذا كود خروج وليس كود دخول للحصة")
             )

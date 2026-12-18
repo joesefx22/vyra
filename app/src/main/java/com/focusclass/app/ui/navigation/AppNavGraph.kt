@@ -15,9 +15,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.focusclass.app.core.utils.FocusPayload
 import com.focusclass.app.data.local.SessionLocalStore
 import com.focusclass.app.data.model.UserRole
@@ -28,6 +30,8 @@ import com.focusclass.app.ui.student.QrScanScreen
 import com.focusclass.app.ui.student.StudentHomeScreen
 import com.focusclass.app.ui.student.StudyModeScreen
 import com.focusclass.app.ui.teacher.CardSetupScreen
+import com.focusclass.app.ui.teacher.SessionAttendanceScreen
+import com.focusclass.app.ui.teacher.StudentsRosterScreen
 import com.focusclass.app.ui.teacher.TeacherHomeScreen
 import com.focusclass.app.ui.teacher.TeacherSessionScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,10 +50,14 @@ object Routes {
     const val ONBOARDING = "onboarding"
     const val TEACHER_HOME = "teacher_home"
     const val CARD_SETUP = "card_setup"
+    const val STUDENTS_ROSTER = "students_roster"
     const val TEACHER_SESSION = "teacher_session"
+    const val SESSION_ATTENDANCE = "session_attendance/{sessionId}"
     const val STUDENT_HOME = "student_home"
     const val QR_SCAN_JOIN = "qr_scan_join"
     const val STUDY_MODE = "study_mode"
+
+    fun sessionAttendance(sessionId: String): String = "session_attendance/$sessionId"
 }
 
 @HiltViewModel
@@ -176,6 +184,7 @@ fun AppNavGraph(
         composable(Routes.TEACHER_HOME) {
             TeacherHomeScreen(
                 onOpenCardSetup = { navController.navigate(Routes.CARD_SETUP) },
+                onOpenStudentsRoster = { navController.navigate(Routes.STUDENTS_ROSTER) },
                 onOpenActiveSession = { navController.navigate(Routes.TEACHER_SESSION) },
                 onSignedOut = {
                     navController.navigate(Routes.LOGIN) {
@@ -189,13 +198,30 @@ fun AppNavGraph(
             CardSetupScreen(onBack = { navController.popBackStack() })
         }
 
+        composable(Routes.STUDENTS_ROSTER) {
+            StudentsRosterScreen(onBack = { navController.popBackStack() })
+        }
+
         composable(Routes.TEACHER_SESSION) {
             TeacherSessionScreen(
+                onOpenAttendance = { sessionId ->
+                    navController.navigate(Routes.sessionAttendance(sessionId))
+                },
                 onSessionEnded = {
                     navController.navigate(Routes.TEACHER_HOME) {
                         popUpTo(Routes.TEACHER_HOME) { inclusive = true }
                     }
                 }
+            )
+        }
+
+        composable(
+            route = Routes.SESSION_ATTENDANCE,
+            arguments = listOf(navArgument("sessionId") { type = NavType.StringType })
+        ) {
+            SessionAttendanceScreen(
+                onOpenStudentsRoster = { navController.navigate(Routes.STUDENTS_ROSTER) },
+                onBack = { navController.popBackStack() }
             )
         }
 

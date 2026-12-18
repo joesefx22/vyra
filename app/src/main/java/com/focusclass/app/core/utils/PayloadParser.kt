@@ -4,6 +4,7 @@ import android.net.Uri
 
 sealed interface FocusPayload {
     data class TeacherCard(val rawToken: String) : FocusPayload
+    data class StudentCard(val rawToken: String) : FocusPayload
     data class JoinSession(val sessionId: String, val joinCode: String) : FocusPayload
     data class UnlockSession(val sessionId: String, val unlockToken: String) : FocusPayload
 }
@@ -12,11 +13,15 @@ object PayloadParser {
 
     const val SCHEME = "fc"
     private const val HOST_CARD = "card"
+    private const val HOST_STUDENT = "student"
     private const val HOST_JOIN = "join"
     private const val HOST_UNLOCK = "unlock"
 
     fun buildCardUri(rawToken: String): String =
         "$SCHEME://$HOST_CARD/${Uri.encode(rawToken.trim())}"
+
+    fun buildStudentUri(rawToken: String): String =
+        "$SCHEME://$HOST_STUDENT/${Uri.encode(rawToken.trim())}"
 
     fun buildJoinUri(sessionId: String, joinCode: String): String =
         "$SCHEME://$HOST_JOIN/${Uri.encode(sessionId.trim())}/${Uri.encode(joinCode.trim().uppercase())}"
@@ -36,6 +41,10 @@ object PayloadParser {
             HOST_CARD -> {
                 val token = segments.firstOrNull()?.takeIf { it.length >= 16 } ?: return null
                 FocusPayload.TeacherCard(rawToken = token)
+            }
+            HOST_STUDENT -> {
+                val token = segments.firstOrNull()?.takeIf { it.length >= 16 } ?: return null
+                FocusPayload.StudentCard(rawToken = token)
             }
             HOST_JOIN -> {
                 if (segments.size < 2) return null

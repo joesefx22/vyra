@@ -33,6 +33,14 @@ class QrGenerator @Inject constructor() {
         return generateBitmap(content, sizePx)
     }
 
+    suspend fun generateStudentQr(
+        rawStudentToken: String,
+        sizePx: Int = 512
+    ): Bitmap {
+        val content = PayloadParser.buildStudentUri(rawStudentToken)
+        return generateBitmap(content, sizePx)
+    }
+
     suspend fun generateBitmap(
         content: String,
         sizePx: Int = 512

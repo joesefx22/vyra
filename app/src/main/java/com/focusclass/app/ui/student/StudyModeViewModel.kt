@@ -231,6 +231,10 @@ class StudyModeViewModel @Inject constructor(
         }
     }
 
+    fun showSnackbar(message: String) {
+        _uiState.update { it.copy(snackbarMessage = message) }
+    }
+
     fun submitAnswer(question: QuestionRow, selectedIndex: Int) {
         if (_uiState.value.isSubmittingAnswer) return
         if (_uiState.value.myAnswers.containsKey(question.id)) return

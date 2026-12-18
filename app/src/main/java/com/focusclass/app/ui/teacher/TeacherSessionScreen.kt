@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.StopCircle
@@ -61,6 +62,7 @@ private enum class QrDialogType { NONE, JOIN, UNLOCK }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TeacherSessionScreen(
+    onOpenAttendance: (sessionId: String) -> Unit,
     onSessionEnded: () -> Unit,
     viewModel: TeacherSessionViewModel = hiltViewModel()
 ) {
@@ -191,6 +193,21 @@ fun TeacherSessionScreen(
                 Icon(Icons.Default.AddCircleOutline, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("إضافة سؤال مباشر للفصل", fontWeight = FontWeight.Bold)
+            }
+
+            Button(
+                onClick = { state.session?.id?.let(onOpenAttendance) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Icon(Icons.Default.HowToReg, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("أخذ الحضور والغياب (NFC / QR / يدوي)", fontWeight = FontWeight.Bold)
             }
 
             Row(

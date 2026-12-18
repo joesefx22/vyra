@@ -115,13 +115,30 @@ class NfcManager @Inject constructor() {
         rawCardToken: String,
         onWriteResult: (NfcWriteResult) -> Unit
     ): Boolean {
-        val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return false
-        if (!adapter.isEnabled) return false
-
         val ndefMessage = buildTeacherCardMessage(
             packageName = activity.packageName,
             rawCardToken = rawCardToken
         )
+        return enableWriteMessageMode(activity, ndefMessage, onWriteResult)
+    }
+
+    fun enableWriteStudentCardMode(
+        activity: Activity,
+        rawStudentToken: String,
+        onWriteResult: (NfcWriteResult) -> Unit
+    ): Boolean {
+        val uriRecord = NdefRecord.createUri(PayloadParser.buildStudentUri(rawStudentToken))
+        val ndefMessage = NdefMessage(arrayOf(uriRecord))
+        return enableWriteMessageMode(activity, ndefMessage, onWriteResult)
+    }
+
+    private fun enableWriteMessageMode(
+        activity: Activity,
+        ndefMessage: NdefMessage,
+        onWriteResult: (NfcWriteResult) -> Unit
+    ): Boolean {
+        val adapter = NfcAdapter.getDefaultAdapter(activity) ?: return false
+        if (!adapter.isEnabled) return false
 
         val extras = Bundle().apply {
             putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, PRESENCE_CHECK_DELAY_MS)

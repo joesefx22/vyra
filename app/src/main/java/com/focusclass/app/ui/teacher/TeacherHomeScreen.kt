@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.filled.PlayArrow
@@ -160,6 +161,7 @@ class TeacherHomeViewModel @Inject constructor(
 @Composable
 fun TeacherHomeScreen(
     onOpenCardSetup: () -> Unit,
+    onOpenStudentsRoster: () -> Unit,
     onOpenActiveSession: () -> Unit,
     onSignedOut: () -> Unit,
     viewModel: TeacherHomeViewModel = hiltViewModel()
@@ -268,9 +270,9 @@ fun TeacherHomeScreen(
                         Column {
                             Text(
                                 text = if (state.activeCard != null) {
-                                    "كارت NFC مربوط (${state.activeCard?.label})"
+                                    "كارت المدرس مربوط (${state.activeCard?.label})"
                                 } else {
-                                    "لم يتم ربط كارت NFC بعد"
+                                    "لم يتم ربط كارت المدرس بعد"
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
@@ -285,6 +287,50 @@ fun TeacherHomeScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     OutlinedButton(onClick = onOpenCardSetup) {
                         Text(if (state.activeCard != null) "تغيير" else "تجهيز")
+                    }
+                }
+            }
+
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Groups,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(32.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "إدارة الطلبة وكروتهم",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "إضافة الطلبة، برمجة كروت NFC، وإنشاء QR لكل طالب للحضور",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    OutlinedButton(onClick = onOpenStudentsRoster) {
+                        Text("فتح")
                     }
                 }
             }

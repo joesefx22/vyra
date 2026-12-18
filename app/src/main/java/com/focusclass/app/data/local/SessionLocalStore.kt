@@ -174,6 +174,9 @@ class SessionLocalStore @Inject constructor(
                     }
                 }
             }
+            is FocusPayload.StudentCard -> {
+                OfflineUnlockCheck.Denied("هذا كارت حضور طالب وليس كارت المدرس لفك القفل")
+            }
             is FocusPayload.JoinSession -> {
                 OfflineUnlockCheck.Denied("هذا كود دخول للحصة وليس كود خروج")
             }

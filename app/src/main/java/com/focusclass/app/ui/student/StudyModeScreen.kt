@@ -58,6 +58,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.focusclass.app.core.hardware.NfcStatus
 import com.focusclass.app.ui.student.tools.CalculatorSheet
@@ -77,6 +80,7 @@ fun StudyModeScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = remember(context) { context.findStudyActivity() }
+    val lifecycleOwner = LocalLifecycleOwner.current
     val snackbarHostState = remember { SnackbarHostState() }
 
     var activeTool by remember { mutableStateOf(ActiveToolSheet.NONE) }
@@ -89,7 +93,7 @@ fun StudyModeScreen(
     }
 
     LaunchedEffect(state.session, activity) {
-        val session = state.session ?: return@LaunchedEffect
+        if (state.session == null) return@LaunchedEffect
         if (activity != null && !lockActivatedOnce) {
             lockActivatedOnce = true
             viewModel.antiCheatMonitor.suppressFor(4_500L)
@@ -97,20 +101,35 @@ fun StudyModeScreen(
         }
     }
 
-    DisposableEffect(activity, state.session?.sessionId) {
-        if (activity != null &&
-            state.session != null &&
-            viewModel.nfcManager.getNfcStatus(context) == NfcStatus.READY
-        ) {
-            viewModel.nfcManager.enableReadMode(
-                activity = activity,
-                onPayloadDetected = { payload ->
-                    viewModel.handleUnlockPayload(payload)
-                },
-                onError = { }
-            )
+    // إعادة تفعيل قارئ NFC تلقائياً مع كل ON_RESUME حتى بعد نافذة تثبيت الشاشة
+    DisposableEffect(lifecycleOwner, activity, state.session?.sessionId) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    if (activity != null &&
+                        state.session != null &&
+                        viewModel.nfcManager.getNfcStatus(context) == NfcStatus.READY
+                    ) {
+                        viewModel.nfcManager.enableReadMode(
+                            activity = activity,
+                            onPayloadDetected = { payload ->
+                                viewModel.handleUnlockPayload(payload)
+                            },
+                            onError = { msg ->
+                                viewModel.showSnackbar(msg)
+                            }
+                        )
+                    }
+                }
+                Lifecycle.Event.ON_PAUSE -> {
+                    activity?.let { viewModel.nfcManager.disableReaderMode(it) }
+                }
+                else -> Unit
+            }
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             activity?.let { viewModel.nfcManager.disableReaderMode(it) }
         }
     }
@@ -303,7 +322,11 @@ fun StudyModeScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "يُغلق تلقائياً بانتهاء الوقت أو بتمرير كارت المدرس / QR الخروج",
+                            text = if (session.teacherCardHash != null) {
+                                "يُغلق تلقائياً بانتهاء الوقت أو بتمرير كارت المدرس (NFC) أو QR الخروج"
+                            } else {
+                                "يُغلق تلقائياً بانتهاء الوقت أو بمسح QR الخروج (لم يربط المدرس كارت NFC)"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )
